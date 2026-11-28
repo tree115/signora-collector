@@ -55,7 +55,8 @@
   .model { display: flex; flex-direction: column; align-items: center; text-align: center; }
   .model .figure { width: 100%; aspect-ratio: 1 / 1; background: var(--figure); border-radius: 12px;
     display: flex; align-items: center; justify-content: center; padding: 14px; }
-  .model img { max-width: 100%; max-height: 100%; }
+  .model img, .model video { max-width: 100%; max-height: 100%; border-radius: 8px; }
+  .figure:has(video:not(.hidden)) { background: #000; padding: 0; overflow: hidden; }
   .model .big { font-size: 46px; font-weight: 800; line-height: 1; margin: 12px 0 4px; }
   @media (max-width: 760px) {
     .model { flex-direction: row; text-align: left; gap: 14px; }
@@ -95,11 +96,12 @@
   <section id="s-intro" class="card narrow">
     <h1>Giúp nhóm Signora thu dữ liệu bàn tay 👋</h1>
     <p class="muted">Nhóm đang làm ứng dụng dạy bảng chữ cái ngôn ngữ ký hiệu (ASL). Bạn chỉ cần
-      <b>nhìn hình và làm theo bằng một tay</b>, không cần biết gì về ngôn ngữ ký hiệu. Mất khoảng 8–10 phút.</p>
+      <b>nhìn hình và làm theo bằng một tay</b>, không cần biết gì về ngôn ngữ ký hiệu. Mất khoảng 10–12 phút.</p>
     <ol class="steps">
       <li><span class="n">1</span><span>Trang hiện hình một chữ cái. Bạn giơ tay trước camera, làm giống hình.</span></li>
       <li><span class="n">2</span><span>Giữ yên một chút, trang <b>tự chụp</b>. Mỗi chữ chụp 5 lần, mỗi lần đổi góc tay một chút.</span></li>
-      <li><span class="n">3</span><span>Xong 24 chữ, dữ liệu <b>tự gửi</b> cho nhóm. Bạn không cần làm gì thêm.</span></li>
+      <li><span class="n">3</span><span>Hai chữ cuối (J, Z) là chữ có chuyển động: xem video, đợi đếm ngược rồi vẽ chữ bằng ngón tay.</span></li>
+      <li><span class="n">4</span><span>Xong 26 chữ, dữ liệu <b>tự gửi</b> cho nhóm. Bạn không cần làm gì thêm.</span></li>
     </ol>
     <p class="small muted">🔒 Trang không lưu hình ảnh hay video. Chỉ lưu vị trí 21 điểm trên bàn tay (như hình
       khung xương bạn sẽ thấy), không kèm tên hay thông tin cá nhân.</p>
@@ -123,7 +125,8 @@
     </div>
     <div class="work">
       <div class="card model">
-        <div class="figure"><img id="refImg" alt=""></div>
+        <div class="figure"><img id="refImg" alt="">
+          <video id="refVideo" class="hidden" muted loop autoplay playsinline preload="auto"></video></div>
         <div>
           <div class="big">Chữ <span id="letter">A</span></div>
           <div class="dots" id="dots"></div>
@@ -164,7 +167,7 @@
 
   <footer>Hình minh hoạ: wpclipart.com qua
     <a href="https://commons.wikimedia.org/wiki/File:Sign_language_A.svg" target="_blank" rel="noopener">Wikimedia Commons</a>
-    (public domain). Signora – BTL Tương tác người máy, UET – VNU.</footer>
+    (public domain). Video J, Z: video bài học của nhóm Signora. Signora – BTL Tương tác người máy, UET – VNU.</footer>
 </main>
 
 <script type="module">
@@ -176,10 +179,19 @@ const SUBMIT_URL = "https://script.google.com/macros/s/AKfycbxlIUWYslRdwhvxCgjp7
 // Cùng phiên bản và model với FE (hmi-asl-app/src/lib/vision.ts).
 const WASM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-const TOOL_VERSION = "2.0";
+const TOOL_VERSION = "2.1";
 const STORE_KEY = "signora_collector_v2";
 
-const LETTERS = "ABCDEFGHIKLMNOPQRSTUVWXY".split("");  // 24 chữ tĩnh, bỏ J và Z (chữ có chuyển động)
+// 24 chữ tĩnh trước, 2 chữ động (J, Z) để cuối vì khó hơn.
+const LETTERS = [..."ABCDEFGHIKLMNOPQRSTUVWXY", "J", "Z"];
+const DYNAMIC = new Set(["J", "Z"]);
+// Video hướng dẫn J, Z: cùng video bài học trong BE (hci_backend/app/seed.py, MEDIA_BY_LABEL).
+const VIDEOS = {
+  J: "https://res.cloudinary.com/zm4ykptz/video/upload/v1794666502/J.mp4",
+  Z: "https://res.cloudinary.com/zm4ykptz/video/upload/v1794759606/Z.mp4",
+};
+const DYN_RECORD_MS = 2200;     // một lần vẽ J/Z (khoảng 27 khung, /predict/attempt cần >= 15 khung)
+const DYN_COUNT_MS = 700;       // mỗi nhịp đếm ngược 3-2-1
 const PER_LETTER = 5;
 const SEND_EVERY = 4;           // gửi dần sau mỗi 4 chữ, để bỏ dở giữa chừng vẫn không mất dữ liệu
 const HOLD_MS = 600;            // giữ yên bao lâu thì bắt đầu chụp
@@ -215,6 +227,8 @@ const TIPS = {
   W: "Ba ngón trỏ, giữa, áp út tách ra thành chữ W.",
   X: "Cong ngón trỏ như cái móc.",
   Y: "Duỗi ngón cái và ngón út.",
+  J: "Làm chữ I (duỗi ngón út), rồi dùng ngón út vẽ chữ J: kéo xuống rồi móc sang ngang.",
+  Z: "Duỗi ngón trỏ, vẽ chữ Z thật to: ngang, chéo xuống, ngang.",
 };
 const IMG = (l) => `img/${l}.svg`;
 const HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
@@ -366,6 +380,7 @@ async function runCapture() {
     if (S.index >= LETTERS.length) { finish(); return; }
     const letter = LETTERS[S.index];
     if (countOf(letter) >= PER_LETTER) { nextLetter(); continue; }
+    if (DYNAMIC.has(letter)) { await dynamicStep(letter, alive); lastPose = null; continue; }
 
     // Sau mỗi lần chụp: chờ người dùng đổi tư thế (hoặc hết thời gian chờ).
     if (lastPose) {
@@ -414,9 +429,41 @@ async function runCapture() {
   }
 }
 
-async function recordSample(letter, alive) {
+// Chữ động (J, Z): không chờ giữ yên. Thấy tay trong khung thì đếm 3-2-1, rồi quay 2,2 giây trong lúc vẽ.
+async function dynamicStep(letter, alive) {
+  const lms = latest?.landmarks;
+  if (!lms || performance.now() - latest.t > 500) { setStatus("Giơ tay trước camera, làm chữ " + (letter === "J" ? "I" : "D") + " để bắt đầu", ""); setRing(null); await sleep(100); return; }
+  const problem = framing(lms);
+  if (problem) { setStatus(problem, "warn"); setRing(null); await sleep(100); return; }
+
+  for (const n of [3, 2, 1]) {
+    setStatus(`Chuẩn bị vẽ chữ ${letter}… ${n}`, "go"); setRing(null);
+    await sleep(DYN_COUNT_MS);
+    if (!alive()) return;
+    if (!latest?.landmarks) { setStatus("Không thấy tay, làm lại nhé", "warn"); await sleep(900); return; }
+  }
+  setStatus(`Vẽ chữ ${letter} ngay!`, "go");
+  // Model J/Z cần thấy tay ở mọi khung và cùng một tay, nên mẫu thiếu khung bị loại.
+  const sample = await recordSample(letter, alive, { duration: DYN_RECORD_MS, offset: 0, minRatio: 1 });
+  if (!alive()) return;
+  setRing(null);
+  if (!sample || new Set(sample.frames.map((f) => f.handedness)).size !== 1) {
+    setStatus("Tay ra khỏi khung khi vẽ. Vẽ gọn trong khung rồi thử lại nhé", "warn");
+    await sleep(1500); return;
+  }
+  S.samples.push(sample); save();
+  shutter(); renderLetter();
+  if (countOf(letter) >= PER_LETTER) {
+    setStatus(`Xong chữ ${letter}! 👍`, "ok"); await sleep(1100); nextLetter(); return;
+  }
+  setStatus(`Đã quay ${countOf(letter)}/${PER_LETTER} ✓  Hạ tay nghỉ một chút rồi làm lại`, "ok");
+  await sleep(1800);
+}
+
+async function recordSample(letter, alive, opt = {}) {
+  const duration = opt.duration ?? RECORD_MS, offset = opt.offset ?? HOLD_MS, minRatio = opt.minRatio ?? MIN_HAND_RATIO;
   const frames = [], t0 = performance.now();
-  while (performance.now() - t0 < RECORD_MS) {
+  while (performance.now() - t0 < duration) {
     if (!alive()) return null;
     const el = performance.now() - t0, cur = latest;
     frames.push({
@@ -424,11 +471,11 @@ async function recordSample(letter, alive) {
       timestamp_ms: Math.round(el),
       landmarks: cur?.landmarks ? cur.landmarks.map((l) => [round(l.x), round(l.y), round(l.z)]) : null,
     });
-    setRing((HOLD_MS + el) / (HOLD_MS + RECORD_MS));
+    setRing((offset + el) / (offset + duration));
     await sleep(FRAME_STEP_MS);
   }
   const ratio = frames.filter((f) => f.landmarks).length / frames.length;
-  if (ratio < MIN_HAND_RATIO) return null;
+  if (ratio < minRatio) return null;
   return {
     id: `${S.pid}-${letter}-${Date.now()}`, letter, captured_at: new Date().toISOString(),
     image_width: video.videoWidth, image_height: video.videoHeight,
@@ -446,8 +493,16 @@ function nextLetter() {
 function showLetter() {
   const l = LETTERS[S.index];
   if (!l) return;
-  $("refImg").src = IMG(l);
-  $("refImg").alt = `Hình tay làm chữ ${l}`;
+  const vid = $("refVideo"), img = $("refImg");
+  if (VIDEOS[l]) {
+    img.classList.add("hidden"); vid.classList.remove("hidden");
+    if (vid.dataset.letter !== l) { vid.dataset.letter = l; vid.src = VIDEOS[l]; }
+    vid.play().catch(() => {});
+  } else {
+    vid.classList.add("hidden"); vid.pause(); img.classList.remove("hidden");
+    img.src = IMG(l);
+    img.alt = `Hình tay làm chữ ${l}`;
+  }
   $("letter").textContent = l;
   $("tip").textContent = TIPS[l];
   renderLetter();
