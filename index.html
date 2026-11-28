@@ -6,260 +6,277 @@
 <title>Signora Collector</title>
 <style>
   :root {
-    --bg: #f7f7f8; --panel: #ffffff; --text: #1d1d22; --muted: #6b6b76; --line: #e3e3e8;
-    --accent: #d14d8b; --accent-text: #ffffff; --ok: #1f8a4c; --ok-bg: #e5f5eb; --warn: #a15c00; --warn-bg: #fff3df;
-    --bad: #b42318; --bad-bg: #fdeceb; --cell: #f0f0f3;
+    --bg: #f6f5f8; --panel: #ffffff; --text: #1d1b22; --muted: #6c6875; --line: #e4e1ea;
+    --accent: #c9417f; --accent-soft: #fbe7f0; --accent-text: #ffffff;
+    --ok: #1f8a4c; --ok-soft: #e3f4ea; --warn: #9a5a00; --warn-soft: #fff2dc; --cell: #efedf2;
+    --figure: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #141417; --panel: #1d1d22; --text: #ececf1; --muted: #a0a0ab; --line: #2f2f36;
-      --accent: #ec6fa8; --accent-text: #1a0d14; --ok: #5ccf8d; --ok-bg: #173324; --warn: #f0b660; --warn-bg: #3a2a12;
-      --bad: #ff8a80; --bad-bg: #3d1a18; --cell: #26262c;
+      --bg: #131217; --panel: #1c1b21; --text: #eeedf2; --muted: #a29fab; --line: #302e37;
+      --accent: #ee6fa9; --accent-soft: #3a1c2b; --accent-text: #1a0c13;
+      --ok: #5fd08f; --ok-soft: #173225; --warn: #f2b864; --warn-soft: #382910; --cell: #27252d;
+      --figure: #f4f2f7;
     }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  h2 { font-size: 16px; margin: 0 0 10px; }
-  p { margin: 0 0 10px; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 26px; line-height: 1.25; margin: 0 0 10px; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
   .muted { color: var(--muted); }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .small { font-size: 14px; }
   .hidden { display: none !important; }
-  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
-    color: var(--text); padding: 8px 14px; cursor: pointer; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .narrow { max-width: 600px; margin: 24px auto 0; }
+  button { font: inherit; border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+    color: var(--text); padding: 10px 18px; cursor: pointer; }
   button:disabled { opacity: .45; cursor: not-allowed; }
-  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-  input[type=text], input[type=number] { font: inherit; padding: 7px 10px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--bg); color: var(--text); }
-  label.check { display: flex; gap: 8px; align-items: flex-start; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text);
+    font-weight: 600; padding: 13px 26px; font-size: 17px; }
+  button.link { border: 0; background: none; color: var(--muted); padding: 6px 8px; text-decoration: underline; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-  #setup { max-width: 640px; margin: 24px auto; }
-  #setup ul { padding-left: 20px; margin: 0 0 12px; }
+  .steps { list-style: none; padding: 0; margin: 0 0 18px; display: grid; gap: 12px; }
+  .steps li { display: flex; gap: 12px; align-items: flex-start; }
+  .steps .n { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft);
+    color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  label.check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 18px; font-size: 15px; }
+  label.check input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
 
-  .layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  /* màn thu */
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .progress { flex: 1; height: 8px; background: var(--cell); border-radius: 999px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+  .work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .work { grid-template-columns: 1fr; } }
+  .model { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .model .figure { width: 100%; aspect-ratio: 1 / 1; background: var(--figure); border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .model img { max-width: 100%; max-height: 100%; }
+  .model .big { font-size: 46px; font-weight: 800; line-height: 1; margin: 12px 0 4px; }
+  @media (max-width: 760px) {
+    .model { flex-direction: row; text-align: left; gap: 14px; }
+    .model .figure { width: 120px; flex: none; padding: 8px; }
+    .model .big { margin: 0 0 4px; }
+  }
+  .dots { display: flex; gap: 8px; justify-content: center; margin: 8px 0 4px; }
+  @media (max-width: 760px) { .dots { justify-content: flex-start; } }
+  .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--cell); border: 2px solid var(--line); }
+  .dot.on { background: var(--ok); border-color: var(--ok); }
 
-  .stage { position: relative; border-radius: 12px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
-  .stage canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .stage { position: relative; border-radius: 14px; overflow: hidden; background: #000; aspect-ratio: 4 / 3; }
+  .stage canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
   .stage video { display: none; }
-  .badge { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px;
-    font-size: 13px; font-weight: 600; background: rgba(0,0,0,.6); color: #fff; }
-  .badge.ok { background: rgba(31,138,76,.9); }
-  .badge.rec { background: rgba(209,77,139,.95); }
-  .countdown { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 96px; font-weight: 700; color: #fff; text-shadow: 0 2px 12px rgba(0,0,0,.6); pointer-events: none; }
-  .bar { height: 6px; background: var(--cell); border-radius: 999px; overflow: hidden; }
-  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
-
-  .target { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
-  .target .letter { font-size: 64px; font-weight: 700; line-height: 1; min-width: 64px; text-align: center; }
-  .target .count { font-size: 14px; color: var(--muted); }
-  .msg { padding: 8px 12px; border-radius: 8px; margin: 10px 0; font-size: 14px; }
-  .msg.ok { background: var(--ok-bg); color: var(--ok); }
-  .msg.warn { background: var(--warn-bg); color: var(--warn); }
-  .msg.bad { background: var(--bad-bg); color: var(--bad); }
-
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 6px; }
-  .cell { padding: 6px 0; border-radius: 8px; background: var(--cell); border: 2px solid transparent;
-    text-align: center; cursor: pointer; color: var(--text); }
-  .cell b { display: block; font-size: 17px; }
-  .cell span { font-size: 11px; color: var(--muted); }
-  .cell.done { background: var(--ok-bg); }
-  .cell.done span { color: var(--ok); }
-  .cell.current { border-color: var(--accent); }
-  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px;
-    border-radius: 4px; padding: 1px 5px; }
-  .stats { font-size: 13px; }
+  .ring { position: absolute; top: 12px; right: 12px; width: 64px; height: 64px; }
+  .ring circle { fill: none; stroke-width: 7; }
+  .ring .bg { stroke: rgba(255,255,255,.3); }
+  .ring .fg { stroke: #fff; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%;
+    transition: stroke-dashoffset .08s linear; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .35s; }
+  .flash.on { opacity: .7; transition: none; }
+  .status { margin-top: 10px; padding: 12px 16px; border-radius: 12px; font-size: 18px; font-weight: 600;
+    text-align: center; background: var(--cell); }
+  .status.ok { background: var(--ok-soft); color: var(--ok); }
+  .status.warn { background: var(--warn-soft); color: var(--warn); }
+  .status.go { background: var(--accent-soft); color: var(--accent); }
+  .actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  footer { margin-top: 28px; font-size: 12px; color: var(--muted); text-align: center; }
+  footer a { color: inherit; }
+  .big-check { font-size: 56px; line-height: 1; margin-bottom: 8px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Signora Collector</h1>
-  <p class="muted">Thu landmark bàn tay cho 26 chữ cái ASL để đánh giá model và tạo mẫu chuẩn. Trang chỉ lưu
-    toạ độ 21 điểm trên bàn tay, <b>không lưu hình ảnh hay video</b>.</p>
 
-  <!-- Bước 1: thông tin người tham gia -->
-  <section id="setup" class="panel">
-    <h2>Trước khi bắt đầu</h2>
-    <ul>
-      <li>Ngồi nơi đủ sáng, cách camera khoảng 50–80 cm, để cả bàn tay nằm trong khung hình.</li>
-      <li>Mỗi chữ thu khoảng 10 lần. Giữa các lần, thay đổi nhẹ khoảng cách, góc tay hoặc vị trí.</li>
-      <li>Bấm <kbd>Space</kbd> để thu. Sau đếm ngược, giữ nguyên tư thế khoảng 1,5 giây.</li>
-      <li>Dữ liệu tự lưu trong trình duyệt này. Thu xong, bấm <b>Tải JSON</b> và gửi file cho nhóm.</li>
-    </ul>
-    <p><label for="pid">Mã người tham gia (do nhóm cấp, ví dụ P03). Không nhập tên thật.</label></p>
-    <div class="row" style="margin-bottom:12px">
-      <input id="pid" type="text" maxlength="12" placeholder="P01" autocomplete="off">
-    </div>
-    <label class="check" style="margin-bottom:14px">
-      <input id="consent" type="checkbox">
-      <span>Tôi đồng ý cho nhóm Signora dùng toạ độ bàn tay của tôi (ẩn danh theo mã) cho mục đích đánh giá
-        trong bài tập lớn môn Tương tác người máy.</span>
-    </label>
+  <!-- 1. Giới thiệu -->
+  <section id="s-intro" class="card narrow">
+    <h1>Giúp nhóm Signora thu dữ liệu bàn tay 👋</h1>
+    <p class="muted">Nhóm đang làm ứng dụng dạy bảng chữ cái ngôn ngữ ký hiệu (ASL). Bạn chỉ cần
+      <b>nhìn hình và làm theo bằng một tay</b>, không cần biết gì về ngôn ngữ ký hiệu. Mất khoảng 8–10 phút.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><span>Trang hiện hình một chữ cái. Bạn giơ tay trước camera, làm giống hình.</span></li>
+      <li><span class="n">2</span><span>Giữ yên một chút, trang <b>tự chụp</b>. Mỗi chữ chụp 5 lần, mỗi lần đổi góc tay một chút.</span></li>
+      <li><span class="n">3</span><span>Xong 24 chữ, dữ liệu <b>tự gửi</b> cho nhóm. Bạn không cần làm gì thêm.</span></li>
+    </ol>
+    <p class="small muted">🔒 Trang không lưu hình ảnh hay video. Chỉ lưu vị trí 21 điểm trên bàn tay (như hình
+      khung xương bạn sẽ thấy), không kèm tên hay thông tin cá nhân.</p>
+    <label class="check"><input id="consent" type="checkbox">
+      <span>Tôi đồng ý cho nhóm Signora dùng dữ liệu này cho bài tập lớn môn Tương tác người máy (UET – VNU).</span></label>
     <div class="row">
-      <button id="startBtn" class="primary" disabled>Bật camera</button>
-      <span id="setupMsg" class="muted"></span>
+      <button id="btnStart" class="primary" disabled>Bắt đầu</button>
+      <span id="introMsg" class="small muted"></span>
+    </div>
+    <div id="resumeBox" class="hidden" style="margin-top:14px">
+      <p class="small">Bạn đã làm dở <b id="resumeCount"></b> chữ trước đó. Bấm <b>Bắt đầu</b> để làm tiếp, hoặc
+        <button id="btnFresh" class="link">làm lại từ đầu</button>.</p>
     </div>
   </section>
 
-  <!-- Bước 2: thu dữ liệu -->
-  <section id="work" class="layout hidden">
-    <div>
-      <div class="stage">
-        <video id="video" playsinline muted></video>
-        <canvas id="canvas"></canvas>
-        <div id="badge" class="badge">Đang tải model…</div>
-        <div id="countdown" class="countdown"></div>
-      </div>
-      <div class="bar" style="margin-top:8px"><div id="recBar"></div></div>
+  <!-- 2. Thu -->
+  <section id="s-work" class="hidden">
+    <div class="topbar">
+      <span id="stepText" class="small muted" style="white-space:nowrap"></span>
+      <div class="progress"><div id="progressBar"></div></div>
     </div>
-
-    <div class="panel">
-      <div class="target">
-        <div id="curLetter" class="letter">A</div>
+    <div class="work">
+      <div class="card model">
+        <div class="figure"><img id="refImg" alt=""></div>
         <div>
-          <div id="curTip"></div>
-          <div id="curCount" class="count"></div>
+          <div class="big">Chữ <span id="letter">A</span></div>
+          <div class="dots" id="dots"></div>
+          <p class="small muted" id="tip" style="margin:6px 0 0"></p>
         </div>
       </div>
-      <div class="row">
-        <button id="recBtn" class="primary" disabled>Thu mẫu (Space)</button>
-        <button id="undoBtn" disabled>Xoá mẫu vừa thu</button>
+      <div>
+        <div class="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="canvas"></canvas>
+          <svg class="ring hidden" id="ring" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="27"/>
+            <circle class="fg" id="ringFg" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg>
+          <div class="flash" id="flash"></div>
+        </div>
+        <div id="status" class="status">Đang chuẩn bị camera…</div>
+        <div class="actions">
+          <button id="btnSkip" class="link">Chữ này khó quá, bỏ qua</button>
+          <button id="btnRedo" class="link">Chụp lại chữ này</button>
+        </div>
       </div>
-      <div id="msg" class="msg hidden"></div>
-
-      <h2 style="margin-top:16px">Tiến độ</h2>
-      <div id="grid" class="grid"></div>
-      <div class="bar" style="margin:12px 0 6px"><div id="totalBar"></div></div>
-      <p id="totalText" class="stats muted"></p>
-
-      <div class="row" style="margin:6px 0 12px">
-        <label for="perLetter" class="stats">Số mẫu mỗi chữ</label>
-        <input id="perLetter" type="number" min="1" max="50" value="10" style="width:72px">
-        <label class="check stats"><input id="autoNext" type="checkbox" checked> Đủ mẫu thì sang chữ tiếp</label>
-      </div>
-      <div class="row">
-        <button id="exportBtn" class="primary" disabled>Tải JSON</button>
-        <button id="resetBtn">Xoá toàn bộ dữ liệu</button>
-      </div>
-      <p class="stats muted" style="margin-top:10px">Người tham gia: <b id="pidShow"></b> ·
-        Camera: <span id="camSize">–</span> · Phím tắt: <kbd>Space</kbd> thu, <kbd>←</kbd><kbd>→</kbd> đổi chữ,
-        <kbd>Backspace</kbd> xoá mẫu vừa thu</p>
     </div>
   </section>
+
+  <!-- 3. Xong -->
+  <section id="s-done" class="card narrow hidden" style="text-align:center">
+    <div class="big-check">🎉</div>
+    <h1>Xong rồi, cảm ơn bạn nhiều!</h1>
+    <p id="doneMsg" class="muted">Đang gửi dữ liệu…</p>
+    <div id="doneFallback" class="hidden">
+      <p class="small">Không gửi tự động được. Bạn bấm nút dưới để tải file về, rồi gửi file đó cho người đã gửi link
+        này cho bạn (qua Messenger, Zalo…).</p>
+      <div class="row" style="justify-content:center">
+        <button id="btnRetry">Thử gửi lại</button>
+        <button id="btnDownload" class="primary">Tải file dữ liệu</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Hình minh hoạ: wpclipart.com qua
+    <a href="https://commons.wikimedia.org/wiki/File:Sign_language_A.svg" target="_blank" rel="noopener">Wikimedia Commons</a>
+    (public domain). Signora – BTL Tương tác người máy, UET – VNU.</footer>
 </main>
 
 <script type="module">
 import { FilesetResolver, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/vision_bundle.mjs";
 
-// Cùng phiên bản và model với FE (src/lib/vision.ts) để dữ liệu giống lúc dùng app.
+// ===== Cấu hình =====
+// Link Web app của Google Apps Script (xem apps-script/HUONG_DAN.md). Để trống thì cuối buổi hiện nút tải file.
+const SUBMIT_URL = "";
+// Cùng phiên bản và model với FE (hmi-asl-app/src/lib/vision.ts).
 const WASM_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.1.1/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
-const TOOL_VERSION = "1.0";
-const STORAGE_PREFIX = "signora_collector_v1_";
+const TOOL_VERSION = "2.0";
+const STORE_KEY = "signora_collector_v2";
 
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-const DYNAMIC = new Set(["J", "Z"]);
-const RECORD_MS = { static: 1500, dynamic: 2200 };   // /predict/attempt cần >= 750 ms
-const FRAME_STEP_MS = 80;                             // một khung mỗi 80 ms, như FE
-const COUNTDOWN_S = 3;
-const MIN_HAND_RATIO = 0.8;                           // >= 80% khung phải thấy tay
+const LETTERS = "ABCDEFGHIKLMNOPQRSTUVWXY".split("");  // 24 chữ tĩnh, bỏ J và Z (chữ có chuyển động)
+const PER_LETTER = 5;
+const SEND_EVERY = 4;           // gửi dần sau mỗi 4 chữ, để bỏ dở giữa chừng vẫn không mất dữ liệu
+const HOLD_MS = 600;            // giữ yên bao lâu thì bắt đầu chụp
+const RECORD_MS = 1500;         // thời gian một lần chụp (/predict/attempt cần >= 750 ms)
+const FRAME_STEP_MS = 80;
+const MIN_HAND_RATIO = 0.8;
+const STILL = 0.045;            // ngưỡng "giữ yên" (độ dịch trung bình, theo cỡ bàn tay)
+const CHANGE = 0.05;            // sau mỗi lần chụp, phải đổi tư thế ít nhất bằng này...
+const CHANGE_TIMEOUT_MS = 3000; // ...hoặc chờ đủ 3 giây
 
-// Mô tả ngắn, lấy từ feedback/feedback_generation.py (SIGN_HANDSHAPE_TIPS).
 const TIPS = {
-  A: "Nắm tay lại, ngón cái áp sát bên cạnh ngón trỏ.",
-  B: "Duỗi thẳng bốn ngón và khép sát nhau, ngón cái gập ngang lòng bàn tay.",
-  C: "Cong các ngón và ngón cái để bàn tay tạo thành hình chữ C.",
-  D: "Duỗi thẳng ngón trỏ, các ngón còn lại cong lại chạm vào đầu ngón cái.",
-  E: "Gập cong các đầu ngón xuống, ngón cái gập ngang phía dưới các đầu ngón.",
-  F: "Chạm đầu ngón trỏ vào ngón cái thành vòng tròn, ba ngón còn lại duỗi thẳng.",
-  G: "Duỗi ngón trỏ và ngón cái song song nằm ngang, các ngón còn lại nắm lại.",
-  H: "Duỗi ngón trỏ và ngón giữa khép sát, nằm ngang; các ngón còn lại nắm lại.",
-  I: "Duỗi thẳng ngón út, các ngón còn lại nắm lại.",
-  J: "Làm chữ I, rồi dùng ngón út vẽ chữ J trong không khí (kéo xuống rồi móc lên). Bắt đầu vẽ ngay khi đếm ngược xong.",
-  K: "Duỗi ngón trỏ và ngón giữa hướng lên thành chữ V, ngón cái đặt giữa hai ngón.",
-  L: "Duỗi ngón trỏ hướng lên và ngón cái sang ngang để tạo chữ L.",
-  M: "Nắm tay, đặt ngón cái nằm dưới ngón trỏ, ngón giữa và ngón áp út.",
-  N: "Nắm tay, đặt ngón cái nằm dưới ngón trỏ và ngón giữa.",
-  O: "Cong tất cả các ngón chạm vào đầu ngón cái để tạo thành chữ O.",
-  P: "Tạo hình giống chữ K nhưng hướng các ngón xuống dưới.",
-  Q: "Tạo hình giống chữ G nhưng hướng ngón trỏ và ngón cái xuống dưới.",
-  R: "Bắt chéo ngón giữa lên trên ngón trỏ, các ngón còn lại nắm lại.",
-  S: "Nắm tay, ngón cái vắt ngang phía trước các ngón.",
-  T: "Nắm tay, kẹp ngón cái vào giữa ngón trỏ và ngón giữa.",
-  U: "Duỗi ngón trỏ và ngón giữa khép sát nhau, hướng lên.",
-  V: "Duỗi ngón trỏ và ngón giữa tách ra thành chữ V.",
-  W: "Duỗi ngón trỏ, ngón giữa và ngón áp út tách ra thành chữ W.",
-  X: "Cong ngón trỏ như móc câu, các ngón còn lại nắm lại.",
-  Y: "Duỗi ngón cái và ngón út, các ngón còn lại nắm lại.",
-  Z: "Duỗi ngón trỏ, vẽ chữ Z trong không khí. Bắt đầu vẽ ngay khi đếm ngược xong.",
+  A: "Nắm tay, ngón cái áp bên cạnh ngón trỏ.",
+  B: "Duỗi thẳng bốn ngón khép sát, ngón cái gập vào lòng bàn tay.",
+  C: "Cong các ngón thành hình chữ C.",
+  D: "Duỗi ngón trỏ, các ngón còn lại chạm đầu ngón cái.",
+  E: "Gập các đầu ngón xuống, ngón cái gập phía dưới.",
+  F: "Chạm ngón trỏ vào ngón cái thành vòng tròn, ba ngón kia duỗi thẳng.",
+  G: "Ngón trỏ và ngón cái chỉ ngang, song song nhau.",
+  H: "Ngón trỏ và ngón giữa khép sát, chỉ ngang.",
+  I: "Chỉ duỗi ngón út.",
+  K: "Ngón trỏ và ngón giữa chữ V, ngón cái đặt giữa hai ngón.",
+  L: "Ngón trỏ chỉ lên, ngón cái chỉ ngang, thành chữ L.",
+  M: "Nắm tay, ngón cái nằm dưới ba ngón trỏ, giữa, áp út.",
+  N: "Nắm tay, ngón cái nằm dưới hai ngón trỏ và giữa.",
+  O: "Cong các ngón chạm đầu ngón cái thành chữ O.",
+  P: "Giống chữ K nhưng chúc các ngón xuống dưới.",
+  Q: "Giống chữ G nhưng chúc ngón trỏ và ngón cái xuống dưới.",
+  R: "Bắt chéo ngón giữa lên ngón trỏ.",
+  S: "Nắm tay, ngón cái vắt ngang trước các ngón.",
+  T: "Nắm tay, kẹp ngón cái giữa ngón trỏ và ngón giữa.",
+  U: "Ngón trỏ và ngón giữa khép sát, chỉ lên.",
+  V: "Ngón trỏ và ngón giữa tách ra thành chữ V.",
+  W: "Ba ngón trỏ, giữa, áp út tách ra thành chữ W.",
+  X: "Cong ngón trỏ như cái móc.",
+  Y: "Duỗi ngón cái và ngón út.",
 };
-
+const IMG = (l) => `img/${l}.svg`;
 const HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
   [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 
 const $ = (id) => document.getElementById(id);
-const state = {
-  pid: "", samples: [], current: "A", perLetter: 10, autoNext: true,
-  landmarker: null, latest: null, busy: false, lastVideoTime: -1,
-};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const round = (v) => Math.round(v * 1e5) / 1e5;
 
-// ---------- lưu trong trình duyệt (có thể không dùng được ở chế độ ẩn danh) ----------
-function storageKey() { return STORAGE_PREFIX + state.pid; }
-function persist() {
-  try {
-    localStorage.setItem(storageKey(), JSON.stringify({ samples: state.samples, perLetter: state.perLetter }));
-    return true;
-  } catch {
-    showMsg("Không lưu được vào trình duyệt (bộ nhớ đầy hoặc bị chặn). Hãy bấm Tải JSON ngay để không mất dữ liệu.", "bad");
-    return false;
-  }
+// ===== Trạng thái, lưu trong trình duyệt để lỡ tắt trang vẫn làm tiếp được =====
+let S = { pid: null, samples: [], skipped: [], index: 0, sentCount: 0, finished: false };
+function load() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) S = { ...S, ...JSON.parse(raw) }; } catch {}
 }
-function restore() {
-  try {
-    const raw = localStorage.getItem(storageKey());
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    state.samples = Array.isArray(data.samples) ? data.samples : [];
-    if (data.perLetter) state.perLetter = data.perLetter;
-  } catch { /* bỏ qua dữ liệu hỏng */ }
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch {} }
+function newPid() {
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const rnd = crypto.getRandomValues(new Uint8Array(6));
+  return "S" + Array.from(rnd, (b) => abc[b % abc.length]).join("");
 }
+const countOf = (l) => S.samples.filter((s) => s.letter === l).length;
 
-// ---------- bước 1 ----------
-const pidInput = $("pid"), consent = $("consent"), startBtn = $("startBtn");
-function validPid() { return /^[A-Za-z0-9_-]{2,12}$/.test(pidInput.value.trim()); }
-function refreshStart() { startBtn.disabled = !(validPid() && consent.checked); }
-pidInput.addEventListener("input", refreshStart);
-consent.addEventListener("change", refreshStart);
-
-startBtn.addEventListener("click", async () => {
-  state.pid = pidInput.value.trim().toUpperCase();
-  restore();
-  startBtn.disabled = true;
-  $("setupMsg").textContent = "Đang mở camera…";
+// ===== Màn giới thiệu =====
+load();
+if (S.samples.length && !S.finished) {
+  $("resumeBox").classList.remove("hidden");
+  $("resumeCount").textContent = `${Math.min(S.index, LETTERS.length)}/${LETTERS.length}`;
+}
+$("consent").addEventListener("change", (e) => { $("btnStart").disabled = !e.target.checked; });
+$("btnFresh").addEventListener("click", () => {
+  S = { pid: null, samples: [], skipped: [], index: 0, sentCount: 0, finished: false }; save();
+  $("resumeBox").classList.add("hidden");
+});
+$("btnStart").addEventListener("click", async () => {
+  if (!S.pid || S.finished) S = { pid: newPid(), samples: [], skipped: [], index: 0, sentCount: 0, finished: false };
+  save();
+  unlockAudio();
+  $("btnStart").disabled = true;
+  $("introMsg").textContent = "Đang mở camera… Nếu trình duyệt hỏi, bấm Cho phép.";
   try {
     await startCamera();
   } catch (e) {
-    $("setupMsg").textContent = e?.name === "NotAllowedError"
-      ? "Trình duyệt chưa được phép dùng camera. Cho phép rồi bấm lại."
-      : "Không mở được camera: " + (e?.message || e);
-    refreshStart();
+    $("introMsg").textContent = e?.name === "NotAllowedError"
+      ? "Bạn chưa cho phép dùng camera. Bấm biểu tượng camera trên thanh địa chỉ, chọn Cho phép, rồi bấm Bắt đầu lại."
+      : "Không mở được camera. Hãy dùng Chrome hoặc Edge, và tắt ứng dụng khác đang dùng camera (Zoom, Meet…).";
+    $("btnStart").disabled = false;
     return;
   }
-  $("setup").classList.add("hidden");
-  $("work").classList.remove("hidden");
-  $("pidShow").textContent = state.pid;
-  $("perLetter").value = state.perLetter;
-  const firstMissing = LETTERS.find((l) => countOf(l) < state.perLetter);
-  selectLetter(firstMissing || "A");
-  loadModel();
+  show("s-work");
+  showLetter();
+  loadModel().catch(() => setStatus("Không tải được bộ nhận diện tay. Kiểm tra mạng rồi tải lại trang.", "warn"));
 });
 
-// ---------- camera và MediaPipe ----------
+function show(id) {
+  for (const s of ["s-intro", "s-work", "s-done"]) $(s).classList.toggle("hidden", s !== id);
+  window.scrollTo(0, 0);
+}
+
+// ===== Camera + MediaPipe =====
 const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+let landmarker = null, latest = null, lastVideoTime = -1;
+const history = [];  // vài khung gần nhất, để đo độ yên
 
 async function startCamera() {
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -267,215 +284,257 @@ async function startCamera() {
   });
   video.srcObject = stream;
   await video.play();
-  requestAnimationFrame(loop);
+  requestAnimationFrame(frameLoop);
 }
 
 async function loadModel() {
   const fileset = await FilesetResolver.forVisionTasks(WASM_BASE);
   const opts = (delegate) => ({ baseOptions: { modelAssetPath: MODEL_URL, delegate }, runningMode: "VIDEO", numHands: 1 });
-  try {
-    state.landmarker = await HandLandmarker.createFromOptions(fileset, opts("GPU"));
-  } catch {
-    state.landmarker = await HandLandmarker.createFromOptions(fileset, opts("CPU"));
-  }
-  $("recBtn").disabled = false;
+  try { landmarker = await HandLandmarker.createFromOptions(fileset, opts("GPU")); }
+  catch { landmarker = await HandLandmarker.createFromOptions(fileset, opts("CPU")); }
+  runCapture();
 }
 
-function loop() {
+function frameLoop() {
   if (video.readyState >= 2) {
-    if (canvas.width !== video.videoWidth) {
-      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-      $("camSize").textContent = `${video.videoWidth}×${video.videoHeight}`;
-    }
-    // Hiển thị lật gương cho tự nhiên; toạ độ lưu lại giữ khung gốc (mirrored: false).
-    ctx.save(); ctx.translate(canvas.width, 0); ctx.scale(-1, 1);
+    if (canvas.width !== video.videoWidth) { canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+    ctx.save(); ctx.translate(canvas.width, 0); ctx.scale(-1, 1);       // hiện như soi gương
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height); ctx.restore();
-
-    if (state.landmarker && video.currentTime !== state.lastVideoTime) {
-      state.lastVideoTime = video.currentTime;
+    if (landmarker && video.currentTime !== lastVideoTime) {
+      lastVideoTime = video.currentTime;
       try {
-        const res = state.landmarker.detectForVideo(video, performance.now());
+        const res = landmarker.detectForVideo(video, performance.now());
         const lms = res.landmarks?.[0] ?? null;
         const h = res.handedness?.[0]?.[0]?.categoryName;
-        state.latest = { landmarks: lms, handedness: lms && (h === "Left" || h === "Right") ? h : null };
-      } catch { /* khung bận */ }
+        latest = { landmarks: lms, handedness: lms && (h === "Left" || h === "Right") ? h : null, t: performance.now() };
+        history.push(latest); if (history.length > 8) history.shift();
+      } catch {}
     }
-    if (state.latest?.landmarks) drawHand(state.latest.landmarks);
-    updateBadge();
+    if (latest?.landmarks) drawHand(latest.landmarks);
   }
-  requestAnimationFrame(loop);
+  requestAnimationFrame(frameLoop);
 }
 
 function drawHand(lms) {
-  const w = canvas.width, h = canvas.height;
-  const p = (l) => [(1 - l.x) * w, l.y * h];
-  ctx.lineWidth = Math.max(2.5, w / 280); ctx.strokeStyle = "rgba(249,168,212,.9)";
+  const w = canvas.width, h = canvas.height, p = (l) => [(1 - l.x) * w, l.y * h];
+  ctx.lineWidth = Math.max(3, w / 240); ctx.strokeStyle = "rgba(249,168,212,.95)";
   ctx.beginPath();
   for (const [a, b] of HAND_CONNECTIONS) { ctx.moveTo(...p(lms[a])); ctx.lineTo(...p(lms[b])); }
-  ctx.stroke();
-  ctx.fillStyle = "#fbcfe8";
-  for (const l of lms) { ctx.beginPath(); ctx.arc(...p(l), Math.max(3.5, w / 190), 0, Math.PI * 2); ctx.fill(); }
+  ctx.stroke(); ctx.fillStyle = "#fff";
+  for (const l of lms) { ctx.beginPath(); ctx.arc(...p(l), Math.max(3.5, w / 200), 0, Math.PI * 2); ctx.fill(); }
 }
 
-function updateBadge() {
-  const badge = $("badge");
-  if (state.busy === "rec") { badge.className = "badge rec"; badge.textContent = "● Đang thu"; return; }
-  if (!state.landmarker) { badge.className = "badge"; badge.textContent = "Đang tải model…"; return; }
-  const hand = !!state.latest?.landmarks;
-  badge.className = hand ? "badge ok" : "badge";
-  badge.textContent = hand ? "Đã thấy tay" : "Chưa thấy tay";
+// ===== Đo chất lượng khung hình =====
+function handScale(lms) { return Math.hypot(lms[9].x - lms[0].x, lms[9].y - lms[0].y) || 1e-6; }
+function poseDiff(a, b) {   // độ khác nhau giữa hai tư thế, theo cỡ bàn tay
+  const s = handScale(a);
+  let d = 0; for (let i = 0; i < 21; i++) d += Math.hypot(a[i].x - b[i].x, a[i].y - b[i].y);
+  return d / 21 / s;
 }
-
-// ---------- thu một mẫu ----------
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const round = (v) => Math.round(v * 1e5) / 1e5;
-
-async function record() {
-  if (state.busy || !state.landmarker) return;
-  const letter = state.current;
-  hideMsg();
-  state.busy = "countdown";
-  $("recBtn").disabled = true;
-  for (let i = COUNTDOWN_S; i > 0; i--) { $("countdown").textContent = i; await sleep(1000); }
-  $("countdown").textContent = "";
-
-  state.busy = "rec";
-  const duration = DYNAMIC.has(letter) ? RECORD_MS.dynamic : RECORD_MS.static;
-  const frames = [];
-  const t0 = performance.now();
-  while (performance.now() - t0 < duration) {
-    const elapsed = performance.now() - t0;
-    const cur = state.latest;
-    frames.push({
-      handedness: cur?.handedness ?? null,
-      timestamp_ms: Math.round(elapsed),
-      landmarks: cur?.landmarks ? cur.landmarks.map((l) => [round(l.x), round(l.y), round(l.z)]) : null,
-    });
-    $("recBar").style.width = Math.min(100, (elapsed / duration) * 100) + "%";
-    await sleep(FRAME_STEP_MS);
-  }
-  $("recBar").style.width = "0";
-  state.busy = false;
-  $("recBtn").disabled = false;
-
-  const handRatio = frames.filter((f) => f.landmarks).length / frames.length;
-  if (handRatio < MIN_HAND_RATIO) {
-    showMsg(`Không lưu: chỉ thấy tay ở ${Math.round(handRatio * 100)}% thời gian. Đưa cả bàn tay vào khung rồi thu lại.`, "warn");
-    return;
-  }
-  state.samples.push({
-    id: `${state.pid}-${letter}-${Date.now()}`,
-    letter,
-    captured_at: new Date().toISOString(),
-    image_width: video.videoWidth,
-    image_height: video.videoHeight,
-    duration_ms: frames[frames.length - 1].timestamp_ms,
-    hand_ratio: Math.round(handRatio * 100) / 100,
-    frames,
-  });
-  persist();
-  const n = countOf(letter);
-  showMsg(`Đã lưu mẫu ${n} của chữ ${letter}.`, "ok");
-  if (state.autoNext && n >= state.perLetter) {
-    const next = nextMissing(letter);
-    if (next) selectLetter(next);
-    else { showMsg("Đã thu đủ tất cả các chữ. Bấm Tải JSON và gửi file cho nhóm. Cảm ơn bạn!", "ok"); render(); }
-  } else render();
-}
-
-function undo() {
-  if (state.busy) return;
-  const idx = state.samples.map((s) => s.letter).lastIndexOf(state.current);
-  const i = idx >= 0 ? idx : state.samples.length - 1;
-  if (i < 0) return;
-  const [removed] = state.samples.splice(i, 1);
-  persist();
-  showMsg(`Đã xoá một mẫu của chữ ${removed.letter}.`, "warn");
-  render();
-}
-
-// ---------- hiển thị ----------
-function countOf(l) { return state.samples.filter((s) => s.letter === l).length; }
-function nextMissing(from) {
-  const start = LETTERS.indexOf(from);
-  for (let k = 1; k <= LETTERS.length; k++) {
-    const l = LETTERS[(start + k) % LETTERS.length];
-    if (countOf(l) < state.perLetter) return l;
-  }
+function framing(lms) {
+  const xs = lms.map((l) => l.x), ys = lms.map((l) => l.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  if (minX < 0.02 || maxX > 0.98 || minY < 0.02 || maxY > 0.98) return "Đưa cả bàn tay vào trong khung hình";
+  const size = Math.max(maxX - minX, maxY - minY);
+  if (size < 0.18) return "Đưa tay lại gần camera hơn một chút";
+  if (size > 0.85) return "Đưa tay ra xa camera một chút";
   return null;
 }
-function selectLetter(l) { if (!state.busy) { state.current = l; render(); } }
-
-function render() {
-  const l = state.current;
-  $("curLetter").textContent = l;
-  $("curTip").textContent = TIPS[l];
-  $("curCount").textContent = `${countOf(l)}/${state.perLetter} mẫu` + (DYNAMIC.has(l) ? " · chữ động, thu 2,2 giây" : "");
-  $("undoBtn").disabled = state.samples.length === 0;
-  $("exportBtn").disabled = state.samples.length === 0;
-
-  const grid = $("grid");
-  grid.innerHTML = "";
-  for (const letter of LETTERS) {
-    const c = countOf(letter);
-    const cell = document.createElement("button");
-    cell.className = "cell" + (c >= state.perLetter ? " done" : "") + (letter === l ? " current" : "");
-    cell.innerHTML = `<b>${letter}</b><span>${c}/${state.perLetter}</span>`;
-    cell.addEventListener("click", () => selectLetter(letter));
-    grid.appendChild(cell);
-  }
-  const need = LETTERS.length * state.perLetter;
-  const have = LETTERS.reduce((s, x) => s + Math.min(countOf(x), state.perLetter), 0);
-  $("totalBar").style.width = (have / need) * 100 + "%";
-  $("totalText").textContent = `${state.samples.length} mẫu đã thu · ${LETTERS.filter((x) => countOf(x) >= state.perLetter).length}/26 chữ đủ mẫu`;
+function stillness() {   // độ dịch trung bình giữa các khung gần nhất; null nếu chưa đủ dữ liệu
+  const hs = history.filter((h) => h.landmarks);
+  if (hs.length < 5 || hs.length < history.length) return null;
+  let d = 0; for (let i = 1; i < hs.length; i++) d += poseDiff(hs[i].landmarks, hs[i - 1].landmarks);
+  return d / (hs.length - 1);
 }
 
-function showMsg(text, kind) { const m = $("msg"); m.textContent = text; m.className = "msg " + kind; }
-function hideMsg() { $("msg").className = "msg hidden"; }
+// ===== Vòng thu tự động =====
+let flow = { token: 0 };
+function setStatus(text, kind = "") { const el = $("status"); el.textContent = text; el.className = "status " + kind; }
+function setRing(frac) {
+  const ring = $("ring");
+  if (frac == null) { ring.classList.add("hidden"); return; }
+  ring.classList.remove("hidden");
+  $("ringFg").style.strokeDashoffset = String(169.6 * (1 - Math.max(0, Math.min(1, frac))));
+}
 
-// ---------- xuất file ----------
-function exportJson() {
-  const data = {
-    schema: "signora-collector-v1",
-    tool_version: TOOL_VERSION,
-    participant: state.pid,
-    exported_at: new Date().toISOString(),
-    mediapipe: { package: "@mediapipe/tasks-vision@1.1.1", model: "hand_landmarker/float16/1", num_hands: 1 },
-    coordinate_space: "mediapipe_image_normalized_v1",
-    mirrored: false,
-    samples: state.samples,
+async function runCapture() {
+  const token = ++flow.token;
+  const alive = () => token === flow.token;
+  let lastPose = null, lastShot = 0;
+
+  while (alive()) {
+    if (S.index >= LETTERS.length) { finish(); return; }
+    const letter = LETTERS[S.index];
+    if (countOf(letter) >= PER_LETTER) { nextLetter(); continue; }
+
+    // Sau mỗi lần chụp: chờ người dùng đổi tư thế (hoặc hết thời gian chờ).
+    if (lastPose) {
+      const cur = latest?.landmarks;
+      const changed = cur && poseDiff(cur, lastPose) > CHANGE;
+      if (!changed && performance.now() - lastShot < CHANGE_TIMEOUT_MS) {
+        setStatus(`Đã chụp ${countOf(letter)}/${PER_LETTER} ✓  Xoay tay hoặc đổi khoảng cách một chút`, "ok");
+        setRing(null); await sleep(100); continue;
+      }
+      lastPose = null;
+    }
+
+    const lms = latest?.landmarks;
+    if (!lms || performance.now() - latest.t > 500) { setStatus("Giơ một bàn tay trước camera", ""); setRing(null); await sleep(100); continue; }
+    const problem = framing(lms);
+    if (problem) { setStatus(problem, "warn"); setRing(null); await sleep(100); continue; }
+    const still = stillness();
+    if (still == null || still > STILL) { setStatus(`Làm giống hình chữ ${letter}, rồi giữ yên tay`, "go"); setRing(null); await sleep(80); continue; }
+
+    // Giữ yên đủ lâu thì chụp.
+    let held = 0; const t0 = performance.now(); let broke = false;
+    while (alive() && held < HOLD_MS) {
+      const s = stillness();
+      if (!latest?.landmarks || s == null || s > STILL * 1.6) { broke = true; break; }
+      held = performance.now() - t0;
+      setStatus("Giữ yên nhé…", "go"); setRing((held / (HOLD_MS + RECORD_MS)));
+      await sleep(50);
+    }
+    if (broke || !alive()) continue;
+
+    const sample = await recordSample(letter, alive);
+    if (!alive()) return;
+    setRing(null);
+    if (!sample) { setStatus("Tay ra khỏi khung, thử lại nhé", "warn"); await sleep(900); continue; }
+
+    S.samples.push(sample); save();
+    shutter();
+    lastPose = latest?.landmarks || null; lastShot = performance.now();
+    renderLetter();
+    if (countOf(letter) >= PER_LETTER) {
+      setStatus(`Xong chữ ${letter}! 👍`, "ok");
+      await sleep(1100);
+      lastPose = null;
+      nextLetter();
+    }
+  }
+}
+
+async function recordSample(letter, alive) {
+  const frames = [], t0 = performance.now();
+  while (performance.now() - t0 < RECORD_MS) {
+    if (!alive()) return null;
+    const el = performance.now() - t0, cur = latest;
+    frames.push({
+      handedness: cur?.handedness ?? null,
+      timestamp_ms: Math.round(el),
+      landmarks: cur?.landmarks ? cur.landmarks.map((l) => [round(l.x), round(l.y), round(l.z)]) : null,
+    });
+    setRing((HOLD_MS + el) / (HOLD_MS + RECORD_MS));
+    await sleep(FRAME_STEP_MS);
+  }
+  const ratio = frames.filter((f) => f.landmarks).length / frames.length;
+  if (ratio < MIN_HAND_RATIO) return null;
+  return {
+    id: `${S.pid}-${letter}-${Date.now()}`, letter, captured_at: new Date().toISOString(),
+    image_width: video.videoWidth, image_height: video.videoHeight,
+    duration_ms: frames[frames.length - 1].timestamp_ms, hand_ratio: Math.round(ratio * 100) / 100, frames,
   };
-  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `signora_${state.pid}_${new Date().toISOString().slice(0, 10)}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
-// ---------- sự kiện ----------
-$("recBtn").addEventListener("click", record);
-$("undoBtn").addEventListener("click", undo);
-$("exportBtn").addEventListener("click", exportJson);
-$("resetBtn").addEventListener("click", () => {
-  if (!confirm(`Xoá toàn bộ ${state.samples.length} mẫu của ${state.pid}? Không khôi phục được. Hãy Tải JSON trước nếu cần.`)) return;
-  state.samples = []; persist(); hideMsg(); selectLetter("A");
+function nextLetter() {
+  S.index++; save();
+  if (S.index % SEND_EVERY === 0 && S.index < LETTERS.length) submit().catch(() => {});
+  if (S.index >= LETTERS.length) { finish(); return; }
+  showLetter();
+}
+
+function showLetter() {
+  const l = LETTERS[S.index];
+  if (!l) return;
+  $("refImg").src = IMG(l);
+  $("refImg").alt = `Hình tay làm chữ ${l}`;
+  $("letter").textContent = l;
+  $("tip").textContent = TIPS[l];
+  renderLetter();
+}
+function renderLetter() {
+  const l = LETTERS[S.index], n = countOf(l);
+  $("dots").innerHTML = Array.from({ length: PER_LETTER }, (_, i) => `<span class="dot${i < n ? " on" : ""}"></span>`).join("");
+  $("stepText").textContent = `Chữ ${Math.min(S.index + 1, LETTERS.length)}/${LETTERS.length}`;
+  $("progressBar").style.width = `${((S.index + n / PER_LETTER) / LETTERS.length) * 100}%`;
+}
+
+$("btnSkip").addEventListener("click", () => {
+  const l = LETTERS[S.index];
+  if (!l) return;
+  if (!S.skipped.includes(l)) S.skipped.push(l);
+  S.samples = S.samples.filter((s) => s.letter !== l);
+  nextLetter();
+  if (landmarker && S.index < LETTERS.length) runCapture();
 });
-$("perLetter").addEventListener("change", (e) => {
-  state.perLetter = Math.max(1, Math.min(50, parseInt(e.target.value, 10) || 10));
-  e.target.value = state.perLetter; persist(); render();
+$("btnRedo").addEventListener("click", () => {
+  const l = LETTERS[S.index];
+  if (!l) return;
+  S.samples = S.samples.filter((s) => s.letter !== l); save();
+  renderLetter();
+  if (landmarker) runCapture();
 });
-$("autoNext").addEventListener("change", (e) => { state.autoNext = e.target.checked; });
-document.addEventListener("keydown", (e) => {
-  if ($("work").classList.contains("hidden") || e.target.tagName === "INPUT") return;
-  if (e.code === "Space") { e.preventDefault(); record(); }
-  else if (e.key === "Backspace") { e.preventDefault(); undo(); }
-  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
-    const i = LETTERS.indexOf(state.current) + (e.key === "ArrowRight" ? 1 : -1);
-    selectLetter(LETTERS[(i + LETTERS.length) % LETTERS.length]);
+
+// ===== Âm thanh chụp =====
+let audio = null;
+function unlockAudio() { try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
+function shutter() {
+  const f = $("flash"); f.classList.add("on"); requestAnimationFrame(() => setTimeout(() => f.classList.remove("on"), 30));
+  if (!audio) return;
+  try {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(0.15, audio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.15);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.16);
+  } catch {}
+}
+
+// ===== Gửi dữ liệu =====
+function payload() {
+  return {
+    schema: "signora-collector-v1", tool_version: TOOL_VERSION, participant: S.pid, part: 0,
+    exported_at: new Date().toISOString(), finished: S.finished, skipped: S.skipped,
+    mediapipe: { package: "@mediapipe/tasks-vision@1.1.1", model: "hand_landmarker/float16/1", num_hands: 1 },
+    coordinate_space: "mediapipe_image_normalized_v1", mirrored: false, samples: S.samples,
+  };
+}
+async function submit() {
+  if (!SUBMIT_URL) throw new Error("no_url");
+  // Không đặt Content-Type để trình duyệt gửi text/plain (tránh preflight CORS với Apps Script).
+  const body = JSON.stringify(payload());
+  const res = await fetch(SUBMIT_URL, { method: "POST", body, redirect: "follow" });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || "rejected");
+  S.sentCount = S.samples.length; save();
+  return out;
+}
+
+async function finish() {
+  flow.token++;
+  setRing(null);
+  S.finished = true; save();
+  show("s-done");
+  try { video.srcObject?.getTracks().forEach((t) => t.stop()); } catch {}
+  await trySend();
+}
+async function trySend() {
+  $("doneMsg").textContent = "Đang gửi dữ liệu…";
+  $("doneFallback").classList.add("hidden");
+  try {
+    await submit();
+    $("doneMsg").textContent = `Đã gửi ${S.samples.length} lần chụp cho nhóm. Bạn có thể đóng trang này.`;
+  } catch {
+    $("doneMsg").textContent = `Bạn đã chụp ${S.samples.length} lần.`;
+    $("doneFallback").classList.remove("hidden");
   }
+}
+$("btnRetry").addEventListener("click", trySend);
+$("btnDownload").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(payload())], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `signora_${S.pid}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
-window.addEventListener("beforeunload", (e) => { if (state.busy) e.preventDefault(); });
 </script>
 </body>
 </html>

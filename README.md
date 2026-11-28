@@ -1,8 +1,15 @@
 # Signora Collector
 
-Trang web thu landmark bàn tay (26 chữ cái ASL) cho bài tập lớn môn Tương tác người máy (INT2041, UET – VNU).
+**Link:** https://tree115.github.io/signora-collector/
 
-Trang chạy MediaPipe ngay trong trình duyệt và chỉ lưu toạ độ 21 điểm trên bàn tay, không lưu ảnh hay video.
-Dữ liệu ở lại trong trình duyệt cho tới khi người tham gia bấm **Tải JSON** và tự gửi file cho nhóm.
+Trang web thu dữ liệu bàn tay cho bài tập lớn môn Tương tác người máy (INT2041, UET – VNU), nhóm Signora.
+Người tham gia nhìn hình chữ cái ngôn ngữ ký hiệu (ASL), làm theo trước camera. Trang tự chụp và tự gửi
+dữ liệu cho nhóm.
 
-Bản gốc và script xử lý dữ liệu: [tree115/hmi-asl-model-api](https://github.com/tree115/hmi-asl-model-api) (thư mục `collector/`).
+- Chỉ lưu toạ độ 21 điểm trên bàn tay (MediaPipe chạy ngay trong trình duyệt). Không lưu ảnh, video,
+  tên hay thông tin cá nhân.
+- `apps-script/`: script Google Apps Script nhận dữ liệu vào Google Drive, kèm hướng dẫn cài.
+- Hình minh hoạ trong `img/`: wpclipart.com qua Wikimedia Commons, public domain.
+
+Bản gốc và script xử lý dữ liệu: [tree115/hmi-asl-model-api](https://github.com/tree115/hmi-asl-model-api)
+(thư mục `collector/`).
