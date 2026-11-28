@@ -56,11 +56,17 @@
   .model .figure { width: 100%; aspect-ratio: 1 / 1; background: var(--figure); border-radius: 12px;
     display: flex; align-items: center; justify-content: center; padding: 14px; }
   .model img, .model video { max-width: 100%; max-height: 100%; border-radius: 8px; }
+  .model .figure { position: relative; }
   .figure:has(video:not(.hidden)) { background: #000; padding: 0; overflow: hidden; }
+  .model video { width: 100%; height: 100%; object-fit: contain; }
+  .model img.thumb { position: absolute; right: 8px; bottom: 8px; width: 28%; max-height: 40%;
+    object-fit: contain; background: #fff; border-radius: 8px; padding: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
   .model .big { font-size: 46px; font-weight: 800; line-height: 1; margin: 12px 0 4px; }
   @media (max-width: 760px) {
     .model { flex-direction: row; text-align: left; gap: 14px; }
     .model .figure { width: 120px; flex: none; padding: 8px; }
+    .model { flex-wrap: wrap; }
+    .model .figure:has(video:not(.hidden)) { width: 100%; aspect-ratio: 16 / 10; }
     .model .big { margin: 0 0 4px; }
   }
   .dots { display: flex; gap: 8px; justify-content: center; margin: 8px 0 4px; }
@@ -167,7 +173,7 @@
 
   <footer>Hình minh hoạ: wpclipart.com qua
     <a href="https://commons.wikimedia.org/wiki/File:Sign_language_A.svg" target="_blank" rel="noopener">Wikimedia Commons</a>
-    (public domain). Video J, Z: video bài học của nhóm Signora. Signora – BTL Tương tác người máy, UET – VNU.</footer>
+    (public domain). Video: video bài học của nhóm Signora. Signora – BTL Tương tác người máy, UET – VNU.</footer>
 </main>
 
 <script type="module">
@@ -185,10 +191,17 @@ const STORE_KEY = "signora_collector_v2";
 // 24 chữ tĩnh trước, 2 chữ động (J, Z) để cuối vì khó hơn.
 const LETTERS = [..."ABCDEFGHIKLMNOPQRSTUVWXY", "J", "Z"];
 const DYNAMIC = new Set(["J", "Z"]);
-// Video hướng dẫn J, Z: cùng video bài học trong BE (hci_backend/app/seed.py, MEDIA_BY_LABEL).
+// Video hướng dẫn: cùng video bài học trong BE (hci_backend/app/seed.py, MEDIA_BY_LABEL).
+// Q chưa có: seed đang trỏ nhầm sang video P, nên Q chỉ hiện ảnh cho tới khi BE sửa link.
+const CDN = "https://res.cloudinary.com/zm4ykptz/video/upload/";
 const VIDEOS = {
-  J: "https://res.cloudinary.com/zm4ykptz/video/upload/v1794666502/J.mp4",
-  Z: "https://res.cloudinary.com/zm4ykptz/video/upload/v1794759606/Z.mp4",
+  A: "v1794413031/A.mp4", B: "v1794491513/B.mp4", C: "v1794491512/C.mp4", D: "v1794491513/D.mp4",
+  E: "v1794491513/E.mp4", F: "v1794666497/F.mp4", G: "v1794666497/G.mp4", H: "v1794666500/H.mp4",
+  I: "v1794666501/I.mp4", J: "v1794666502/J.mp4", K: "v1794666502/K.mp4", L: "v1794666499/L.mp4",
+  M: "v1794666503/M.mp4", N: "v1794666520/N.mp4", O: "v1794666518/O.mp4", P: "v1794666518/P.mp4",
+  R: "v1794666518/R.mp4", S: "v1794759606/S.mp4", T: "v1794759609/T.mp4", U: "v1794759608/U.mp4",
+  V: "v1794759609/V.mp4", W: "v1794759609/W.mp4", X: "v1794759607/X.mp4", Y: "v1794759606/Y.mp4",
+  Z: "v1794759606/Z.mp4",
 };
 const DYN_RECORD_MS = 2200;     // một lần vẽ J/Z (khoảng 27 khung, /predict/attempt cần >= 15 khung)
 const DYN_COUNT_MS = 700;       // mỗi nhịp đếm ngược 3-2-1
@@ -493,16 +506,17 @@ function nextLetter() {
 function showLetter() {
   const l = LETTERS[S.index];
   if (!l) return;
+  // Có video: video to ở giữa, ảnh tư thế cuối thu nhỏ ở góc (J, Z không có ảnh). Không có video: ảnh to.
   const vid = $("refVideo"), img = $("refImg");
-  if (VIDEOS[l]) {
-    img.classList.add("hidden"); vid.classList.remove("hidden");
-    if (vid.dataset.letter !== l) { vid.dataset.letter = l; vid.src = VIDEOS[l]; }
+  const hasVideo = !!VIDEOS[l], hasImg = !DYNAMIC.has(l);
+  vid.classList.toggle("hidden", !hasVideo);
+  if (hasVideo) {
+    if (vid.dataset.letter !== l) { vid.dataset.letter = l; vid.src = CDN + VIDEOS[l]; }
     vid.play().catch(() => {});
-  } else {
-    vid.classList.add("hidden"); vid.pause(); img.classList.remove("hidden");
-    img.src = IMG(l);
-    img.alt = `Hình tay làm chữ ${l}`;
-  }
+  } else vid.pause();
+  img.classList.toggle("hidden", !hasImg);
+  img.classList.toggle("thumb", hasVideo);
+  if (hasImg) { img.src = IMG(l); img.alt = `Hình tay làm chữ ${l}`; }
   $("letter").textContent = l;
   $("tip").textContent = TIPS[l];
   renderLetter();
