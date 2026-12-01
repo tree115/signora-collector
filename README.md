@@ -3,7 +3,7 @@
 **Link:** https://tree115.github.io/signora-collector/
 
 Trang web thu dữ liệu bàn tay cho bài tập lớn môn Tương tác người máy (INT2041, UET – VNU), nhóm Signora.
-Người tham gia nhìn hình 24 chữ cái ngôn ngữ ký hiệu (ASL) và xem video 2 chữ động J, Z, làm theo trước camera. Trang tự chụp và tự gửi
+Người tham gia nhìn hình và video 26 chữ cái ngôn ngữ ký hiệu (ASL), theo thứ tự ngẫu nhiên, làm theo trước camera. Trang tự chụp và tự gửi
 dữ liệu cho nhóm.
 
 - Chỉ lưu toạ độ 21 điểm trên bàn tay (MediaPipe chạy ngay trong trình duyệt). Không lưu ảnh, video,
